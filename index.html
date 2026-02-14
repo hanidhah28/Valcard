@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine Mini-Game 💗</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#08162e;
+      --bg2:#0e2f5a;
+      --pink:#ff4fa3;
+      --pink2:#ffb3da;
+      --blue:#4cc3ff;
+      --white: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.74);
+      --glass: rgba(255,255,255,0.12);
+      --glass2: rgba(255,255,255,0.06);
+      --stroke: rgba(255,255,255,0.22);
+    }
+
+    *{ margin:0; padding:0; box-sizing:border-box; }
+
+    body{
+      min-height:100vh;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at top left, rgba(255,79,163,0.35), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(76,195,255,0.35), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:18px;
+      font-family:"Quicksand", sans-serif;
+      color:var(--white);
+    }
+
+    /* bubbles */
+    .bubble{
+      position:absolute;
+      bottom:-80px;
+      border-radius:50%;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.20);
+      animation: floatUp linear infinite;
+      opacity:0.7;
+      z-index:0;
+    }
+
+    @keyframes floatUp{
+      0%{ transform: translateY(0) scale(1); opacity:0.2;}
+      25%{ opacity:0.55;}
+      100%{ transform: translateY(-120vh) scale(1.4); opacity:0;}
+    }
+
+    /* floating stickers */
+    .sticker{
+      position:absolute;
+      font-size:22px;
+      opacity:0.7;
+      animation: stickerFloat 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px rgba(255,179,218,0.35));
+      z-index:0;
+    }
+
+    @keyframes stickerFloat{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-12px); }
+    }
+
+    /* wrapper */
+    .wrap{
+      width:100%;
+      max-width:460px;
+      z-index:5;
+      position:relative;
+    }
+
+    .card{
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border:1px solid var(--stroke);
+      border-radius:26px;
+      padding:22px 20px;
+      box-shadow: 0 18px 55px rgba(0,0,0,0.45);
+      backdrop-filter: blur(14px);
+      animation: popIn 0.65s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(circle at top, rgba(255,79,163,0.12), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(76,195,255,0.14), transparent 55%);
+      opacity:0.9;
+      pointer-events:none;
+    }
+
+    @keyframes popIn{
+      from{ transform: translateY(20px) scale(0.95); opacity:0;}
+      to{ transform: translateY(0) scale(1); opacity:1;}
+    }
+
+    .title{
+      text-align:center;
+      font-family:"Fredoka", sans-serif;
+      font-weight:600;
+      font-size:28px;
+      letter-spacing:0.4px;
+      text-shadow: 0 0 20px rgba(255,179,218,0.45);
+      position:relative;
+      z-index:2;
+    }
+
+    .script{
+      text-align:center;
+      font-family:"Pacifico", cursive;
+      font-size:19px;
+      margin-top:8px;
+      margin-bottom:12px;
+      position:relative;
+      z-index:2;
+    }
+
+    .subtitle{
+      text-align:center;
+      font-size:14.5px;
+      line-height:1.6;
+      color:var(--muted);
+      position:relative;
+      z-index:2;
+    }
+
+    .pink{
+      color: var(--pink2);
+      font-weight:700;
+    }
+
+    /* mini HUD */
+    .hud{
+      margin:14px auto 0;
+      width:fit-content;
+      padding:8px 12px;
+      border-radius:14px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size:12px;
+      color: rgba(255,255,255,0.72);
+      position:relative;
+      z-index:2;
+    }
+
+    /* buttons */
+    .btnRow{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:16px;
+      position:relative;
+      z-index:2;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      padding:12px 18px;
+      border-radius:16px;
+      font-weight:800;
+      font-size:14px;
+      transition:0.25s ease;
+      font-family:"Fredoka", sans-serif;
+    }
+
+    .btnYes{
+      background: linear-gradient(90deg, var(--pink), var(--pink2));
+      color:#07122b;
+      box-shadow: 0 0 20px rgba(255,79,163,0.45);
+    }
+
+    .btnYes:hover{ transform: translateY(-2px) scale(1.02); }
+
+    .btnNo{
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: rgba(255,255,255,0.9);
+      position:relative;
+    }
+
+    .btnNext{
+      background: linear-gradient(90deg, var(--blue), var(--pink2));
+      color:#061026;
+      box-shadow: 0 0 20px rgba(76,195,255,0.35);
+    }
+
+    .btnNext:hover{ transform: translateY(-2px) scale(1.02); }
+
+    .btnBack{
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.20);
+      color: rgba(255,255,255,0.85);
+      font-size:13px;
+      padding:10px 14px;
+      font-weight:700;
+      font-family:"Quicksand", sans-serif;
+    }
+
+    .btnBack:hover{ transform: translateY(-2px); }
+
+    /* pages */
+    .page{ display:none; }
+    .active{ display:block; }
+
+    /* voucher list */
+    .voucherBox{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      margin-top:18px;
+      position:relative;
+      z-index:2;
+    }
+
+    .voucher{
+      padding:16px 14px;
+      border-radius:18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.18);
+      cursor:pointer;
+      transition:0.25s ease;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .voucher::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: linear-gradient(90deg, rgba(255,79,163,0.10), rgba(76,195,255,0.10));
+      opacity:0;
+      transition:0.25s ease;
+    }
+
+    .voucher:hover::after{ opacity:1; }
+
+    .voucher:hover{ transform: translateY(-2px); }
+
+    .voucher h3{
+      font-family:"Fredoka", sans-serif;
+      font-size:15px;
+      margin-bottom:6px;
+      color: rgba(255,179,218,0.95);
+      position:relative;
+      z-index:2;
+    }
+
+    .voucher p{
+      font-size:13px;
+      color: rgba(255,255,255,0.72);
+      position:relative;
+      z-index:2;
+    }
+
+    .picked{
+      border: 1px solid rgba(255,179,218,0.85);
+      background: rgba(255,79,163,0.12);
+      box-shadow: 0 0 18px rgba(255,179,218,0.20);
+    }
+
+    .counter{
+      text-align:center;
+      margin-top:16px;
+      font-size:13px;
+      color: rgba(255,255,255,0.75);
+      position:relative;
+      z-index:2;
+    }
+
+    /* unlock box */
+    .unlockBox{
+      margin-top:14px;
+      padding:14px;
+      border-radius:18px;
+      text-align:center;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.18);
+      display:none;
+      animation: popIn 0.45s ease;
+      position:relative;
+      z-index:2;
+    }
+
+    .unlockBox h4{
+      font-family:"Fredoka", sans-serif;
+      font-size:16px;
+      margin-bottom:6px;
+      color: rgba(255,255,255,0.95);
+    }
+
+    .unlockBox p{
+      font-size:13px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    /* modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.55);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:99;
+      padding:18px;
+    }
+
+    .modalContent{
+      width:100%;
+      max-width:420px;
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08));
+      border:1px solid rgba(255,255,255,0.22);
+      padding:18px 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(0,0,0,0.4);
+      animation: popIn 0.35s ease;
+    }
+
+    .modalContent h2{
+      font-family:"Fredoka", sans-serif;
+      font-size:18px;
+      margin-bottom:10px;
+      color: rgba(255,179,218,0.98);
+    }
+
+    .modalContent .text{
+      font-size:14px;
+      line-height:1.6;
+      color: rgba(255,255,255,0.85);
+      margin-bottom:14px;
+    }
+
+    .closeBtn{
+      width:100%;
+      background: linear-gradient(90deg, var(--blue), var(--pink2));
+      color:#061022;
+      font-weight:900;
+      border-radius:16px;
+      padding:12px;
+      font-family:"Fredoka", sans-serif;
+    }
+
+    /* end text */
+    .finalText{
+      text-align:center;
+      font-size:14px;
+      color: rgba(255,255,255,0.85);
+      margin-top:14px;
+      line-height:1.7;
+      position:relative;
+      z-index:2;
+    }
+
+    .footer{
+      text-align:center;
+      margin-top:12px;
+      font-size:18px;
+      opacity:0.9;
+      position:relative;
+      z-index:2;
+    }
+
+    .tiny{
+      text-align:center;
+      font-size:12px;
+      color: rgba(255,255,255,0.65);
+      margin-top:10px;
+      position:relative;
+      z-index:2;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- random stickers -->
+  <div class="sticker" style="top:8%; left:12%;">🫧</div>
+  <div class="sticker" style="top:12%; left:82%; animation-delay:1s;">💗</div>
+  <div class="sticker" style="top:72%; left:10%; animation-delay:0.6s;">🎣</div>
+  <div class="sticker" style="top:78%; left:86%; animation-delay:1.2s;">✨</div>
+  <div class="sticker" style="top:46%; left:92%; animation-delay:0.9s;">😼</div>
+
+  <!-- bubbles generator -->
+  <script>
+    for(let i=0;i<16;i++){
+      const b=document.createElement("div");
+      b.className="bubble";
+      b.style.left = Math.random()*100 + "vw";
+      const size = 10 + Math.random()*18;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.animationDuration = (6 + Math.random()*8) + "s";
+      b.style.animationDelay = (Math.random()*5) + "s";
+      document.body.appendChild(b);
+    }
+  </script>
+
+  <div class="wrap">
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <div class="card">
+        <div class="title">Haii Nailong as Adi 😼💗</div>
+        <div class="script">Will you be my Valentine?</div>
+
+        <div class="subtitle">
+          jawab yang bener ya 😭<br>
+          ini bukan survey Shopee.
+        </div>
+
+        <div class="hud">🎮 Valentine Quest: STARTED</div>
+
+        <div class="btnRow">
+          <button class="btnYes" onclick="goPage(2)">YES 💗</button>
+          <button class="btnNo" id="noBtn">NO 😭</button>
+        </div>
+
+        <div class="tiny">*NO button: mode lincah (susah ditangkep)</div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="card">
+        <div class="title">Happy Valentine 💗🎣</div>
+
+        <div class="subtitle" style="font-size:15px;">
+          Happy Valentine, Nailong 🖤<br>
+          I know this is just Roblox…<br>
+          but meeting you was one of my favorite <span class="pink">“random things”</span> ever.
+        </div>
+
+        <div class="subtitle" style="margin-top:10px; font-size:14.5px;">
+          Dari semua map yang pernah aku mainin,<br>
+          yang paling aku suka itu…<br>
+          <span class="pink">yang ada kamu di dalemnya</span> whehehe 😭💗
+        </div>
+
+        <div class="hud">✨ Achievement Unlocked: "ketemu kamu"</div>
+
+        <div class="btnRow">
+          <button class="btnBack" onclick="goPage(1)">⬅ Back</button>
+          <button class="btnNext" onclick="goPage(3)">bisa aja ihh kamu 😭💗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <div class="card">
+        <div class="title">Voucher Loot Drop 🎁</div>
+
+        <div class="subtitle">
+          Rules: kamu cuma boleh pilih <span class="pink">2 voucher</span> aja 😼<br>
+          pilih yang paling kamu mau yaa~
+        </div>
+
+        <div class="hud">🐟 Fish It Mode: ON</div>
+
+        <div class="voucherBox">
+
+          <div class="voucher" onclick="redeem(1)" id="v1">
+            <h3>1) COUPON: MY WHATSAPP NUMBER 💗</h3>
+            <p>Click to redeem.</p>
+          </div>
+
+          <div class="voucher" onclick="redeem(2)" id="v2">
+            <h3>2) COUPON: ROBLOX MAP PICKER 🎮</h3>
+            <p>Click to redeem.</p>
+          </div>
+
+          <div class="voucher" onclick="redeem(3)" id="v3">
+            <h3>3) COUPON: LATE NIGHT CHAT 🌙</h3>
+            <p>Click to redeem.</p>
+          </div>
+
+          <div class="voucher" onclick="redeem(4)" id="v4">
+            <h3>4) COUPON: IG EXCLUSIVE TREATMENT 💌</h3>
+            <p>Click to redeem.</p>
+          </div>
+
+        </div>
+
+        <div class="counter" id="counterText">Voucher chosen: 0 / 2</div>
+
+        <div class="unlockBox" id="unlockBox">
+          <h4>Wait… something just unlocked… 👀</h4>
+          <p>Click for your surprise 💗</p>
+          <div class="btnRow" style="margin-top:12px;">
+            <button class="btnYes" onclick="unlockBonus()">Click 😭💗</button>
+          </div>
+        </div>
+
+        <div class="unlockBox" id="bonusBox">
+          <h4>🎁 BONUS COUPON UNLOCKED!</h4>
+          <p>oke kamu dapet 1 voucher lagi 😭💗</p>
+        </div>
+
+        <div class="btnRow" style="margin-top:18px;">
+          <button class="btnBack" onclick="goPage(2)">⬅ Back</button>
+          <button class="btnNext" onclick="goPage(4)">Next 💗</button>
+        </div>
+
+        <div class="tiny">*kalau udah pilih voucher jangan pura-pura lupa 😼</div>
+      </div>
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page" id="page4">
+      <div class="card">
+        <div class="title">Mission Complete 💗</div>
+
+        <div class="subtitle" style="font-size:15px;">
+          Kalau kamu udah pilih voucher…
+          <span class="pink">screenshot yaa</span> 😭📸<br>
+          terus kirim ke aku 💗<br><br>
+          biar aku tau kamu milih yang mana 😼
+        </div>
+
+        <div class="hud">🏆 Quest Completed: Valentine Accepted</div>
+
+        <div class="finalText">
+          Aku emang suka ngide ide random kaya gini whehe 🥀<br>
+          semoga kamu suka…<br>
+          atau minimal <span class="pink">senyum</span> pas buka ini ya 💗
+        </div>
+
+        <div class="btnRow">
+          <button class="btnBack" onclick="goPage(3)">⬅ Back</button>
+        </div>
+
+        <div class="footer">💗🎣🐟✨</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal">
+    <div class="modalContent">
+      <h2 id="modalTitle"></h2>
+      <div class="text" id="modalText"></div>
+      <button class="closeBtn" onclick="closeModal()">OKAY 😭💗</button>
+    </div>
+  </div>
+
+  <script>
+    function goPage(n){
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      document.getElementById("page"+n).classList.add("active");
+    }
+
+    // NO button kabur + ngejek
+    const noBtn = document.getElementById("noBtn");
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("click", moveNo);
+
+    function moveNo(){
+      const x = Math.random() * 240 - 120;
+      const y = Math.random() * 180 - 90;
+      noBtn.style.transform = `translate(${x}px, ${y}px) rotate(${Math.random()*10-5}deg)`;
+
+      const roast = [
+        "EH 😭",
+        "GA BOLEH 😼",
+        "coba lagi wkwk",
+        "NO nya kabur 😭",
+        "nice try 😼💗",
+        "susah yaa 😭"
+      ];
+      noBtn.innerText = roast[Math.floor(Math.random()*roast.length)];
+    }
+
+    // modal
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+
+    function showModal(title, text){
+      modalTitle.innerHTML = title;
+      modalText.innerHTML = text;
+      modal.style.display = "flex";
+    }
+
+    function closeModal(){
+      modal.style.display = "none";
+    }
+
+    // voucher logic
+    let chosen = 0;
+    let maxPick = 2;
+    let bonusUnlocked = false;
+    let bonusClaimed = false;
+
+    const counterText = document.getElementById("counterText");
+    const unlockBox = document.getElementById("unlockBox");
+    const bonusBox = document.getElementById("bonusBox");
+
+    function redeem(num){
+      const el = document.getElementById("v"+num);
+
+      if(el.classList.contains("picked")){
+        showModal("Udah dipilih 😭", "Voucher ini udah kamu redeem tadi yaa 💗");
+        return;
+      }
+
+      // kalau udah pilih 2 tapi belum unlock bonus
+      if(chosen >= maxPick && !bonusUnlocked){
+        unlockBox.style.display = "block";
+        showModal("Eitsss 😼", "Kamu udah pilih 2 voucher... tapi kok ada yang kebuka ya? 👀");
+        return;
+      }
+
+      // kalau bonus unlocked tapi udah claim 3
+      if(chosen >= maxPick && bonusUnlocked && bonusClaimed){
+        showModal("STOP 😭", "Udah 3 voucher max yaa 😭💗");
+        return;
+      }
+
+      // redeem
+      el.classList.add("picked");
+      chosen++;
+
+      if(bonusUnlocked){
+        counterText.innerText = `Voucher chosen: ${chosen} / 3`;
+      } else {
+        counterText.innerText = `Voucher chosen: ${chosen} / 2`;
+      }
+
+      let title="", text="";
+
+      if(num === 1){
+        title="COUPON: MY WHATSAPP NUMBER 💗";
+        text=`
+          Redeem this voucher to get my WhatsApp number.<br>
+          (Tukerin ini buat dapetin nomor WA aku.)<br><br>
+          Only for you.<br>
+          (Cuma buat kamu.)<br><br>
+          Expired: Never 😼💗<br><br>
+          <b>No WA aku:</b> 0895706551823
+        `;
+      }
+
+      if(num === 2){
+        title="COUPON: ROBLOX MAP PICKER 🎮";
+        text=`
+          Kamu pilih map mabar Roblox apa aja kesukaan kamu,<br>
+          aku ikut 😭💗<br><br>
+          No ngambek, no rage quit 😭
+        `;
+      }
+
+      if(num === 3){
+        title="COUPON: LATE NIGHT CHAT 🌙";
+        text=`
+          Voucher “Late Night Chat”<br>
+          1x Midnight Talk Session 🌙<br><br>
+          Aku temenin kamu ngobrol sampe ngantuk.<br>
+          (I’ll stay with you until you fall asleep.)
+        `;
+      }
+
+      if(num === 4){
+        title="COUPON: IG EXCLUSIVE TREATMENT 💌";
+        text=`
+          Voucher “IG Exclusive Treatment”<br>
+          1x Soft Mode Treatment 💗<br><br>
+          Aku bakal bales chat kamu paling cepet seharian full.<br>
+          Aku usahainnn 😭<br><br>
+          (No ghosting day.)
+        `;
+      }
+
+      showModal(title,text);
+
+      // abis pilih 2 voucher, munculin unlockBox otomatis
+      if(chosen === 2 && !bonusUnlocked){
+        setTimeout(()=>{
+          unlockBox.style.display="block";
+        }, 650);
+      }
+
+      // kalau bonus unlocked dan chosen jadi 3 berarti bonus claimed
+      if(bonusUnlocked && chosen === 3){
+        bonusClaimed = true;
+      }
+    }
+
+    function unlockBonus(){
+      bonusUnlocked = true;
+      unlockBox.style.display = "none";
+      bonusBox.style.display = "block";
+      counterText.innerText = `Voucher chosen: ${chosen} / 3`;
+
+      setTimeout(()=>{
+        bonusBox.style.display="none";
+      }, 2200);
+    }
+  </script>
+
+</body>
+</html>
